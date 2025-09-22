@@ -7,14 +7,14 @@ const generateToken = (id) => {
 }
 
 export const registerUser = async (req, res) => {
-    const { fullName, email, password, profileImageUrl } = req.body || {};
+    const { fullname, email, password, profileImageUrl } = req.body || {};
 
-    if (!fullName || !email || !password) {
-        res.status(400).json({ message: "All fields are required." })
+    if (!fullname || !email || !password) {
+        return res.status(400).json({ message: "All fields are required." })
     }
     try {
         const user = await User.create({
-            fullName, email, password, profileImageUrl
+            fullname, email, password, profileImageUrl
         });
 
         res.status(201).json({
@@ -23,20 +23,46 @@ export const registerUser = async (req, res) => {
             token: generateToken(user._id)
         })
     } catch (error) {
+        console.error(error);
         res.status(500).json({ message: "Internal server error" })
     }
 }
+
 export const loginUser = async (req, res) => {
+    const { email, password } = req.body || {};
+
+    if (!email || !password) {
+        return res.status(400).json({ message: "All fields are required." })
+    }
     try {
-        res.status(200).json({ message: "" })
+        const user = await User.findOne({
+            email,
+        });
+        if (!user || !(await user.comparePassword(password))) {
+            return res.status(400).json({ message: "Invalid credentials" })
+        }
+
+        res.status(200).json({
+            id: user._id,
+            user,
+            token: generateToken(user._id)
+        })
     } catch (error) {
+        console.error(error);
         res.status(500).json({ message: "Internal server error" })
     }
 }
+
 export const getUserInfo = async (req, res) => {
     try {
-        res.status(200).json({ message: "" })
+        const user = await User.findById(req.user.id).select("-password");
+        if (!user) {
+            return res.status(400).json({ message: "User not found" })
+        }
+
+        res.status(200).json(user);
     } catch (error) {
+        console.error(error);
         res.status(500).json({ message: "Internal server error" })
     }
 }
