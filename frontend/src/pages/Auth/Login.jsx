@@ -1,8 +1,11 @@
-import React, { useState } from 'react'
+import React, { useContext, useState } from 'react'
 import AuthLayout from '../../components/layouts/AuthLayout'
 import Input from '../../components/inputs/Input';
 import { Link, useNavigate } from 'react-router-dom';
 import { validateEmail } from '../../utils/helper';
+import axiosInstance from '../../utils/axiosInstance';
+import { API_PATHS } from '../../utils/apiPath';
+import UserProvider from '../../context/userContext';
 
 export const Login = () => {
 
@@ -10,20 +13,43 @@ export const Login = () => {
     const [password, setPassword] = useState("");
     const [error, setError] = useState(null);
 
+    const { updateUser } = useContext(UserProvider); 
+
     const navigate = useNavigate();
 
     const handleLogin = async (e) => {
         e.preventDefault();
 
-        if(!validateEmail(email)) {
+        if (!validateEmail(email)) {
             setError("Please enter a valid email address.");
             return;
         }
-        if(!password) {
+        if (!password) {
             setError("Please enter the password.");
             return;
         }
         setError("");
+
+        try {
+            const response = await axiosInstance.post(API_PATHS.AUTH.LOGIN, {
+                email,
+                password
+            })
+
+            const { token, user } = response.data;
+
+            if(token) {
+                localStorage.setItem("token",token);
+                updateUser(user);
+                navigate("/dashboard");
+            }
+        } catch (error) {
+            if(error.response && error.response.data.message) {
+                setError(error.response.data.message);
+            } else {
+                setError("Something went wrong. Please try again.");
+            }
+        }
     }
 
     return (

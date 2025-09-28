@@ -11,7 +11,7 @@ const router = express.Router();
 
 router.post("", protect, addExpense);
 router.get("", protect, getAllExpense);
-router.get("/downloadexcel", protect, deleteExpense);
-router.delete("/:id", protect, downloadExpenseExcel);
+router.delete("/:id", protect, deleteExpense);
+router.get("/downloadexcel", protect, downloadExpenseExcel);
 
 export default router;
